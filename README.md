@@ -34,7 +34,7 @@ To update to the latest version, run the same `cargo install` command again.
 - DESC: Prints Working Directory.
 ### rcd
 - current tags: none
-- DESC: Changes current directory. However, it needs a wrapper to work, otherwise it will just print the current directory.
+- DESC: Changes current directory. In order to run in testing, you have to run either activate.ps1 or activate.sh (assuming it already isn't in your bash/zsh/fish folder)
 ### rcat
 - current tags: none
 - DESC: Prints the contents of a given file.
