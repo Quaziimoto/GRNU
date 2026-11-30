@@ -32,6 +32,7 @@ rustc-ice-*.txt
 .claude/settings.local.json
 
 # Local secrets / environment overrides
+/rutils/env/
 .env
 .env.*
 
