@@ -2,14 +2,14 @@ use std::env;
 use std::fs;
 use std::path::Path;
 
-/// Unix-style metadata fields: (512-byte blocks, link count, uid, gid, mode bits).
+/// unix metadata fields
 #[cfg(unix)]
 fn unix_fields(meta: &fs::Metadata) -> (u64, u64, u32, u32, u32) {
     use std::os::unix::fs::{MetadataExt, PermissionsExt};
     (meta.blocks(), meta.nlink(), meta.uid(), meta.gid(), meta.permissions().mode())
 }
 
-/// Non-Unix fallback: approximate the fields, since Windows has no uid/gid or mode bits.
+/// non-unix fallback
 #[cfg(not(unix))]
 fn unix_fields(meta: &fs::Metadata) -> (u64, u64, u32, u32, u32) {
     let blocks = meta.len().div_ceil(512);
@@ -21,11 +21,16 @@ fn unix_fields(meta: &fs::Metadata) -> (u64, u64, u32, u32, u32) {
 }
 
 fn main() {
+    // var for -l
     let mut long = false;
+    // var for -a
     let mut show_all = false;
+    // var for path, default to current directory
     let mut path = String::from(".");
 
+    // looks at arguements
     for arg in env::args().skip(1) {
+        // checks for flags
         if arg.starts_with('-') {
             for c in arg.chars().skip(1) {
                 match c {
@@ -100,6 +105,8 @@ fn main() {
                 name.clone(),
             ));
         }
+
+        // sets formatting
         let links_w = rows.iter().map(|r| r.1.len()).max().unwrap_or(0);
         let uid_w   = rows.iter().map(|r| r.2.len()).max().unwrap_or(0);
         let gid_w   = rows.iter().map(|r| r.3.len()).max().unwrap_or(0);
