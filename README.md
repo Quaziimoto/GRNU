@@ -12,6 +12,7 @@ It is also *very* new, so expect bugs everywhere.
 
 ## Installation
 GRNU currently runs on Linux and other Unix-like systems only.
+You can develop it using Windows (assuming you are using the activation scripts), though I have not tested installing it.
 
 1. Install Rust if you don't have it: https://rustup.rs
 2. If you have rustup's old `rls` (the retired Rust Language Server) in `~/.cargo/bin`, remove it, since it uses the same name:

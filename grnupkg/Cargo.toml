@@ -1,0 +1,15 @@
+[package]
+name = "grnupkg"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "grnupkg"
+path = "src/grnupkg.rs"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.3"
+apt = { path = "third_repos/apt" }
+dnf = { path = "third_repos/dnf" }
+aur = { path = "third_repos/aur" }

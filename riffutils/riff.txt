@@ -1,1 +1,0 @@
-riff will be a remake of GNU's 'diffutils', and this is a placeholder to remind me for later.
