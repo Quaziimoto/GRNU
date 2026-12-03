@@ -28,9 +28,11 @@ You can develop it using Windows (assuming you are using the activation scripts)
 
 1. Install Rust if you don't have it: https://rustup.rs
 2. If you have rustup's old `rls` (the retired Rust Language Server) in `~/.cargo/bin`, remove it, since it uses the same name:
+
    ```bash
    rm -f ~/.cargo/bin/rls
    ```
+   
 3. Install every rutils command at once:
    ```bash
    cargo install --git https://github.com/KermitTheMagnificant/GRNU.git rutils
