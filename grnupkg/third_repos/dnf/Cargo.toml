@@ -4,3 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+flate2 = "1.1.11"
+quick-xml = "0.42.0"
+reqwest = { version = "0.13.5", features = ["blocking"] }
+serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.11.3"
+toml = "1.2.3"
+xz2 = "0.1.7"
+zstd = "0.14.5"
+
+[dev-dependencies]
+tempfile = "3.27.0"

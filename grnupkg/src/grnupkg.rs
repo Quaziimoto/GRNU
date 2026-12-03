@@ -2,24 +2,44 @@ use serde::Deserialize;
 use std::fs;
 use std::process::{Command, ExitCode};
 
-const USAGE: &str = "\
-usage:
-  grnupkg apt update                  download the Debian package list
+// commands for arch user repo
+const AUR_USAGE: &str = "  grnupkg aur update                  download the AUR package list
+  grnupkg aur search <query>          find packages by name or description
+  grnupkg aur show <package>          show one package
+  grnupkg aur install <package>...    build and install packages and their AUR dependencies
+  grnupkg aur remove <package>...     remove installed packages
+  grnupkg aur list                    list installed packages
+  grnupkg aur run <program> [args]    run an installed program";
+
+// commands for dnf
+const DNF_USAGE: &str = "  grnupkg dnf update                  download the Fedora package list
+  grnupkg dnf search <query>          find packages by name or description
+  grnupkg dnf show <package>          show one package
+  grnupkg dnf install <package>...    install packages and their dependencies
+  grnupkg dnf remove <package>...     remove installed packages
+  grnupkg dnf list                    list installed packages
+  grnupkg dnf run <program> [args]    run an installed program";
+
+// commands for apt
+const APT_USAGE: &str = "  grnupkg apt update                  download the Debian package list
   grnupkg apt search <query>          find packages by name or description
   grnupkg apt show <package>          show one package
   grnupkg apt install <package>...    install packages and their dependencies
   grnupkg apt remove <package>...     remove installed packages
   grnupkg apt list                    list installed packages
-  grnupkg apt run <program> [args]    run an installed program
-  grnupkg index                       print test-repo/index.toml";
+  grnupkg apt run <program> [args]    run an installed program";
+
+const INDEX_USAGE: &str = "  grnupkg index                       print test-repo/index.toml";
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)] // fields are only read by the {:#?} print in print_index
 struct Index {
     #[serde(rename = "package")]
     packages: Vec<Package>,
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)] // fields are only read by the {:#?} print in print_index
 struct Package {
     name: String,
     version: String,
@@ -35,9 +55,11 @@ fn main() -> ExitCode {
 
     let result = match args.as_slice() {
         ["apt", rest @ ..] => apt_command(rest),
+        ["dnf", rest @ ..] => dnf_command(rest),
+        ["aur", rest @ ..] => aur_command(rest),
         ["index"] => print_index(),
         _ => {
-            eprintln!("{USAGE}");
+            eprintln!("usage:\n{APT_USAGE}\n{DNF_USAGE}\n{AUR_USAGE}\n{INDEX_USAGE}");
             return ExitCode::FAILURE;
         }
     };
@@ -98,7 +120,7 @@ fn apt_command(args: &[&str]) -> apt::Result<ExitCode> {
         }
         ["run", program, rest @ ..] => return run_installed(&apt, program, rest),
         _ => {
-            eprintln!("{USAGE}");
+            eprintln!("usage:\n{APT_USAGE}");
             return Ok(ExitCode::FAILURE);
         }
     }
@@ -137,8 +159,150 @@ fn run_installed(apt: &apt::Apt, program: &str, args: &[&str]) -> apt::Result<Ex
         lib_path.push(existing);
     }
 
-    let status = Command::new(&path).args(args).env("LD_LIBRARY_PATH", lib_path).status()?;
+    let mut cmd = Command::new(&path);
+    cmd.args(args).env("LD_LIBRARY_PATH", lib_path);
+    run(cmd)
+}
+
+/// Runs a command and passes on its exit code.
+fn run(mut cmd: Command) -> apt::Result<ExitCode> {
+    let status = cmd.status()?;
     Ok(ExitCode::from(status.code().unwrap_or(1) as u8))
+}
+
+fn dnf_command(args: &[&str]) -> dnf::Result<ExitCode> {
+    let mut dnf = dnf::Dnf::new(dnf::Config::default());
+
+    match args {
+        ["update"] => {
+            println!("downloading package list from {}...", dnf.config().mirror);
+            dnf.update()?;
+            println!("done");
+        }
+        ["search", query] => {
+            load_or_update_dnf(&mut dnf)?;
+            for p in dnf.search(query) {
+                println!("{} {} - {}", p.name, p.version, p.description);
+            }
+        }
+        ["show", name] => {
+            load_or_update_dnf(&mut dnf)?;
+            let p = dnf.show(name).ok_or_else(|| format!("package not found: {name}"))?;
+            println!("Package: {}\nVersion: {}\nArch: {}\nDescription: {}", p.name, p.version, p.arch, p.description);
+            let deps: Vec<String> = p.depends.iter().map(|g| g.join(" or ")).collect();
+            println!("Requires: {}\nFilename: {}", deps.join(", "), p.filename);
+        }
+        ["install", names @ ..] if !names.is_empty() => {
+            load_or_update_dnf(&mut dnf)?;
+            let plan: Vec<String> = dnf.resolve(names)?.iter().map(|p| p.name.clone()).collect();
+            if plan.is_empty() {
+                println!("already installed");
+                return Ok(ExitCode::SUCCESS);
+            }
+            println!("installing: {}", plan.join(" "));
+            for name in dnf.install(names)? {
+                println!("  installed {name}");
+            }
+            println!("files are in {}", dnf.config().root.display());
+        }
+        ["remove", names @ ..] if !names.is_empty() => {
+            for name in names {
+                dnf.remove(name)?;
+                println!("removed {name}");
+            }
+        }
+        ["list"] => {
+            for (name, p) in dnf.installed()? {
+                println!("{name} {}", p.version);
+            }
+        }
+        ["run", program, rest @ ..] => {
+            let mut cmd = dnf.command(program)?;
+            cmd.args(rest.iter());
+            return run(cmd);
+        }
+        _ => {
+            eprintln!("usage:\n{DNF_USAGE}");
+            return Ok(ExitCode::FAILURE);
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn load_or_update_dnf(dnf: &mut dnf::Dnf) -> dnf::Result<()> {
+    if dnf.load().is_err() {
+        println!("no package list yet, downloading...");
+        dnf.update()?;
+    }
+    Ok(())
+}
+
+fn aur_command(args: &[&str]) -> aur::Result<ExitCode> {
+    let mut aur = aur::Aur::new(aur::Config::default());
+
+    match args {
+        ["update"] => {
+            println!("downloading package list from {}...", aur.config().mirror);
+            aur.update()?;
+            println!("done");
+        }
+        ["search", query] => {
+            load_or_update_aur(&mut aur)?;
+            for p in aur.search(query) {
+                println!("{} {} - {}", p.name, p.version, p.description);
+            }
+        }
+        ["show", name] => {
+            load_or_update_aur(&mut aur)?;
+            let p = aur.show(name).ok_or_else(|| format!("package not found: {name}"))?;
+            println!("Package: {}\nVersion: {}\nDescription: {}", p.name, p.version, p.description);
+            println!("Depends: {}\nMakeDepends: {}", p.depends.join(", "), p.make_depends.join(", "));
+            println!("Provides: {}", p.provides.join(", "));
+            println!("PKGBUILD: {}/cgit/aur.git/tree/PKGBUILD?h={}", aur.config().mirror, p.package_base);
+        }
+        ["install", names @ ..] if !names.is_empty() => {
+            load_or_update_aur(&mut aur)?;
+            let plan: Vec<String> = aur.resolve(names)?.iter().map(|p| p.name.clone()).collect();
+            if plan.is_empty() {
+                println!("already installed");
+                return Ok(ExitCode::SUCCESS);
+            }
+            println!("building: {}", plan.join(" "));
+            for name in aur.install(names)? {
+                println!("  installed {name}");
+            }
+            println!("files are in {}", aur.config().root.display());
+        }
+        ["remove", names @ ..] if !names.is_empty() => {
+            for name in names {
+                aur.remove(name)?;
+                println!("removed {name}");
+            }
+        }
+        ["list"] => {
+            for (name, p) in aur.installed()? {
+                println!("{name} {}", p.version);
+            }
+        }
+        ["run", program, rest @ ..] => {
+            let mut cmd = aur.command(program)?;
+            cmd.args(rest.iter());
+            return run(cmd);
+        }
+        _ => {
+            eprintln!("usage:\n{AUR_USAGE}");
+            return Ok(ExitCode::FAILURE);
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn load_or_update_aur(aur: &mut aur::Aur) -> aur::Result<()> {
+    if aur.load().is_err() {
+        println!("no package list yet, downloading...");
+        aur.update()?;
+    }
+    Ok(())
 }
 
 fn print_index() -> apt::Result<ExitCode> {
