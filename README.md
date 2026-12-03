@@ -27,6 +27,9 @@ You can develop it using Windows (assuming you are using the activation scripts)
 To update to the latest version, run the same `cargo install` command again.
 
 ## Current Features 
+
+### GRNUpkg
+DESC: GRNUpkg is a package manager for GRNU. It utilizes a stripped backend of the apt, dnf, and aur package managers. As of right now, apt is only tested on a Fedora machine. If you want AUR, you need an arch machine.
 ### rls 
 - current tags: -a, -l
 - DESC: Lists files in a directory (the current one by default).
