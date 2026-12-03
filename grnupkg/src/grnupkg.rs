@@ -2,7 +2,16 @@ use serde::Deserialize;
 use std::fs;
 use std::process::{Command, ExitCode};
 
-// commands for arch user repo
+// usage for grnupkg apt
+const APT_USAGE: &str = "  grnupkg apt update                  download the Debian package list
+  grnupkg apt search <query>          find packages by name or description
+  grnupkg apt show <package>          show one package
+  grnupkg apt install <package>...    install packages and their dependencies
+  grnupkg apt remove <package>...     remove installed packages
+  grnupkg apt list                    list installed packages
+  grnupkg apt run <program> [args]    run an installed program";
+
+// usage for grnupkg aur
 const AUR_USAGE: &str = "  grnupkg aur update                  download the AUR package list
   grnupkg aur search <query>          find packages by name or description
   grnupkg aur show <package>          show one package
@@ -11,7 +20,7 @@ const AUR_USAGE: &str = "  grnupkg aur update                  download the AUR 
   grnupkg aur list                    list installed packages
   grnupkg aur run <program> [args]    run an installed program";
 
-// commands for dnf
+// usage for grnupkg dnf
 const DNF_USAGE: &str = "  grnupkg dnf update                  download the Fedora package list
   grnupkg dnf search <query>          find packages by name or description
   grnupkg dnf show <package>          show one package
@@ -19,15 +28,6 @@ const DNF_USAGE: &str = "  grnupkg dnf update                  download the Fedo
   grnupkg dnf remove <package>...     remove installed packages
   grnupkg dnf list                    list installed packages
   grnupkg dnf run <program> [args]    run an installed program";
-
-// commands for apt
-const APT_USAGE: &str = "  grnupkg apt update                  download the Debian package list
-  grnupkg apt search <query>          find packages by name or description
-  grnupkg apt show <package>          show one package
-  grnupkg apt install <package>...    install packages and their dependencies
-  grnupkg apt remove <package>...     remove installed packages
-  grnupkg apt list                    list installed packages
-  grnupkg apt run <program> [args]    run an installed program";
 
 const INDEX_USAGE: &str = "  grnupkg index                       print test-repo/index.toml";
 
