@@ -10,7 +10,19 @@ All coreutil commands will be the same as their GNU coreutil commands except wit
 
 It is also *very* new, so expect bugs everywhere.
 
-## Installation
+## GRNUpkg Installation
+GRNUpkg is GRNU's package manager. It uses a stripped down backend of apt, dnf, and arch user repository to use those in one place.
+
+1. Install Rust if you don't have it: https://rustup.rs
+2. After cloning the repo, go into the directory and run the install script.
+
+```bash
+   cd GRNU/grnupkg/scripts
+   ./install.sh
+```
+3. Then, you can run the command to see how to use grnupkg.
+NOTE: Personally, on my Fedora 45 VM I was using to test, I had to exit the bash file to add a path for cargo. If you need to do this, it will tell you on install.
+## rutils Installation
 GRNU currently runs on Linux and other Unix-like systems only.
 You can develop it using Windows (assuming you are using the activation scripts), though I have not tested installing it.
 
@@ -28,8 +40,6 @@ To update to the latest version, run the same `cargo install` command again.
 
 ## Current Features 
 
-### GRNUpkg
-DESC: GRNUpkg is a package manager for GRNU. It utilizes a stripped backend of the apt, dnf, and aur package managers. As of right now, apt is only tested on a Fedora machine. If you want AUR, you need an arch machine.
 ### rls 
 - current tags: -a, -l
 - DESC: Lists files in a directory (the current one by default).
@@ -42,18 +52,19 @@ DESC: GRNUpkg is a package manager for GRNU. It utilizes a stripped backend of t
 ### rcat
 - current tags: none
 - DESC: Prints the contents of a given file.
-
+### rmkdir
+- current tags: none
+- DESC: Creates a new directory
 ## Planned Future Features
 ### Immediate Planned Changes
 1. chmod/chown/chroot
 2. cp
 3. dd
-4. mkdir
-5. mv
-6. yes
-7. kill
-8. whoami
-9. rm
+4. mv
+5. yes
+6. kill
+7. whoami
+8. rm
 ### Ambitious Planned Changes
 (I wouldn't count on getting to this point, assuming this stays a personal project.)
 1. nano
