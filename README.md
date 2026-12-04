@@ -21,7 +21,12 @@ GRNUpkg is GRNU's package manager. It uses a stripped down backend of apt, dnf, 
    chmod +x install.sh
    ./install.sh
 ```
-3. Then, copy what it asks you to in either .bashrc or .zshrc, which ever you have (or whatever the fish equivalent is).
+3. Then, copy what it asks you to in either .bashrc or .zshrc, which ever you have (fish_add_path ~/.cargo/bin for fish)
+```bash
+   echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.bashrc
+   source ~/.bashrc
+```
+4. There is a bug that requires you to run the second command everytime on startup, but I'll try to fix that soon.
 ## rutils Installation
 GRNU currently runs on Linux and other Unix-like systems only.
 You can develop it using Windows (assuming you are using the activation scripts), though I have not tested installing it.
