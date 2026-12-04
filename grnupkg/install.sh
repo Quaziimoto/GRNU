@@ -36,7 +36,9 @@ echo
 if command -v grnupkg >/dev/null 2>&1; then
     echo "grnupkg installed. Try: grnupkg apt search jq"
 else
-    echo "grnupkg installed to $bin_dir, but that folder is not on your PATH."
-    echo "Add this line to your ~/.bashrc (or your shell's equivalent), then open a new terminal:"
-    echo "  export PATH=\"$bin_dir:\$PATH\""
+    echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.bashrc
+    echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.zshrc
+    source ~/.bashrc
+    source ~/.zshrc
+    echo "grnupkg installed. Try: grnupkg apt search jq"
 fi
