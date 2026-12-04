@@ -35,7 +35,7 @@ You can develop it using Windows (assuming you are using the activation scripts)
    
 3. Install every rutils command at once:
    ```bash
-   cargo install --git https://github.com/KermitTheMagnificant/GRNU.git rutils
+   cargo install --git https://github.com/Quaziimoto/GRNU.git rutils
    ```
 
 To update to the latest version, run the same `cargo install` command again.
