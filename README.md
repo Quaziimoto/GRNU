@@ -21,8 +21,7 @@ GRNUpkg is GRNU's package manager. It uses a stripped down backend of apt, dnf, 
    chmod +x install.sh
    ./install.sh
 ```
-3. Then, you can run the command to see how to use grnupkg.
-NOTE: Personally, on my Fedora 45 VM I was using to test, I had to exit the bash file to add a path for cargo. If you need to do this, it will tell you on install.
+3. Then, copy what it asks you to in either .bashrc or .zshrc, which ever you have (or whatever the fish equivalent is).
 ## rutils Installation
 GRNU currently runs on Linux and other Unix-like systems only.
 You can develop it using Windows (assuming you are using the activation scripts), though I have not tested installing it.
