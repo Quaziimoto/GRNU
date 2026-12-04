@@ -15,6 +15,7 @@ fn get_current_directory() -> String {
 
 // actually changes the directory
 fn change_directory(path: &str) {
+    // if the path is "-", use the OLDPWD environment variable
     let target = if path == "-" {
         env::var("OLDPWD").unwrap_or_else(|_| {
             eprintln!("rcd: OLDPWD not set");
