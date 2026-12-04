@@ -17,7 +17,8 @@ GRNUpkg is GRNU's package manager. It uses a stripped down backend of apt, dnf, 
 2. After cloning the repo, go into the directory and run the install script.
 
 ```bash
-   cd GRNU/grnupkg/scripts
+   cd GRNU/grnupkg
+   chmod +x install.sh
    ./install.sh
 ```
 3. Then, you can run the command to see how to use grnupkg.
