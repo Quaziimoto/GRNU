@@ -6,7 +6,7 @@ fn get_desired_directory() -> String {
         std::process::exit(1);
     }); 
     desired_dir.display().to_string()
-}https://www.careersafeonline.com/campus/
+}
 
 fn check_use_permissions() {
     let permissions = env::current_dir().unwrap_or_else(|e| {
@@ -23,7 +23,6 @@ fn change_user_permissions() {
     check_perms = check_use_permissions();
     // anotha one
 }
-https://www.careersafeonline.com/campus/
 fn main() {
     check_use_permissions();
     get_desired_directory();
